@@ -18,6 +18,16 @@ The backend reads the working tabs into pandas. It indexes students by email and
 2. Round two removes filled hosts and subtracts seats already assigned from the capacity of hosts still open. It rebuilds each student's list from their original three choices, skipping the host they already received. This lets a student receive another shadow placement when space remains.
 3. Round three excludes pairings from both earlier rounds and uses the remaining seats. Recording academic majors, industries and delivery formats gives staff context for review. The solver takes only the constructed preference lists and host capacities. [Rounds and preference construction](backEnd.py)
 
+## Two students competing for the same host
+
+In an isolated run of all three backend rounds, a first-year student ranked hosts 101, 102 and 103. A senior ranked 101 twice and 103 third. Host 101 offered one seat, 102 offered two and 103 offered two. These inputs make it possible to see both sides of a placement decision.
+
+![Three matching rounds on synthetic survey rows. Host 101 takes the senior, host 102 takes the first-year student, and host 103 takes both in round two.](docs/screenshots/matching-rounds.png)
+
+In round one, host 101 preferred the senior and the first-year student received 102. Repeating 101 gave the senior one entry in its preference list. In round two both students received 103. The fifth seat, at 102, remained vacant through round three. One student had already received 102, and the other had never selected it. The result was **two people, four placements and one open seat**. A spare seat alone does not supply an eligible candidate.
+
+This run used in-memory survey rows and the backend's own preference construction and solver calls. A career center run also has to read the response tabs and publish the results described below. [Round construction and workbook output](backEnd.py)
+
 ## What staff see after matching
 
 The student results tab shows host IDs across successive rounds. The host tab presents the same placements from the other direction, so staff can see who is assigned to each opportunity. The results view distinguishes a student's initial match from the **total places filled** across all rounds. A student assigned to two different hosts contributes twice to the latter count.
