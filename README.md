@@ -8,7 +8,21 @@ University of Delaware career center staff have two lists after job-shadow regis
 
 The Python desktop form maps column letters from each survey to the fields the matcher expects. For students, those include email, ranked host IDs, school year, major and industry interests. Host responses supply a numeric ID, capacity, industry, modality, job details and preferred majors. In the first round, the matcher uses each student's school year when building the hosts' preference lists.
 
-A configured run is designed to write working student and mentor tabs, pause for the operator, and then write `Multi-Round: Students`, `Multi-Round: Hosts` and `Multi-Round Summary`. The results view distinguishes filled and unfilled hosts and counts matches and places filled. A repeat run replaces generated tabs with the same names.
+The backend writes the `NEWER STUDENTS:` and `NEWER MENTORS:` working tabs and expects the operator to expand their columns before it writes `Multi-Round: Students`, `Multi-Round: Hosts` and `Multi-Round Summary`. A repeat run replaces generated tabs with the same names.
+
+## How the three rounds allocate places
+
+The backend reads the working tabs into pandas. It indexes students by email and hosts by numeric ID. Rows without an `@` in the student email or an integer host ID do not enter the matching tables. A student's first, second and third choices become an ordered list, with repeated host IDs included once. Host capacity supplies the maximum number of places for that host in a round.
+
+1. In round one, a host considers students who actually listed that host. Its preference list puts seniors first, followed by juniors, then sophomores and graduate students at equal rank, then first-year students. The hospital–resident solver combines that order with the students' choices and each host's capacity.
+2. Round two removes filled hosts and subtracts seats already assigned from the capacity of hosts still open. It rebuilds each student's list from their original three choices, skipping the host they already received. This lets a student receive another shadow placement when space remains.
+3. Round three excludes pairings from both earlier rounds and uses the remaining seats. Recording academic majors, industries and delivery formats gives staff context for review. The solver takes only the constructed preference lists and host capacities. [Rounds and preference construction](backEnd.py)
+
+## What staff see after matching
+
+The student results tab shows host IDs across successive rounds. The host tab presents the same placements from the other direction, so staff can see who is assigned to each opportunity. The results view distinguishes a student's initial match from the **total places filled** across all rounds. A student assigned to two different hosts contributes twice to the latter count.
+
+For example, if a host offers two seats and fills one in round one, that host can appear again with one seat available. A student already assigned to that host can still be considered for their other choices. If all their remaining choices are full, they receive no further placement for that round. [Results and workbook writer](backEnd.py)
 
 ## Software and integrations
 
